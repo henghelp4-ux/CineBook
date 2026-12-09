@@ -10,9 +10,20 @@ static void clearBadInput() {
     cin.ignore(100, '\n');
 }
 
+static bool isValidAdminEmail(const string &email) {
+    size_t atPos = email.find('@');
+    if (atPos == string::npos || atPos == 0) return false;
+
+    size_t dotPos = email.find('.', atPos + 1);
+    if (dotPos == string::npos || dotPos == atPos + 1 || dotPos == email.size() - 1) return false;
+
+    return email.find(' ') == string::npos && email.find(',') == string::npos;
+}
+
 Admin::Admin(string file) {
     fileName = file;
-    currentAdmin = "";
+    currentUsername = "";
+    currentEmail = "";
     loggedIn = false;
     loadAdmins();
 }
@@ -32,19 +43,20 @@ void Admin::loadAdmins() {
             //deletes it so "admin123\r" becomes clean "admin123"
             
             stringstream ss(line);
-            string u, p;
+            string u, em, p;
             getline(ss, u, ',');
+            getline(ss, em, ',');
             getline(ss, p);
-            if (!u.empty() && !p.empty()) {
-                admins.push_back({u, p});
+            if (!u.empty() && !em.empty() && !p.empty()) {
+                admins.push_back({u, em, p});
             }
         }
         file.close();
     }
 
-    // Create default admin account if admins.csv is missing or empty
+    // Create default admin if admins.csv is missing or empty
     if (admins.empty()) {
-        admins.push_back({"admin", "admin123"});
+        admins.push_back({"admin", "admin@cinebook.com", "admin123"});
         saveAdmins();
     }
 }
@@ -56,32 +68,34 @@ void Admin::saveAdmins() {
         return;
     }
 
-    outfile << "Username,Password\n";
-     for (const AdminAccount &acc : admins) {
-        outfile << acc.username << "," << acc.password << "\n";
+    outfile << "Username,Email,Password\n";
+    for (const AdminAccount &acc : admins) {
+        outfile << acc.username << "," << acc.email << "," << acc.password << "\n";
     }
 
     outfile.close();
 }
 
-bool Admin::login(string username, string password) {
+bool Admin::login(string email, string password) {
     for (const AdminAccount &acc : admins) {
-        if (acc.username == username && acc.password == password) {
+        if (acc.email == email && acc.password == password) {
             loggedIn = true;
-            currentAdmin = acc.username;
-            cout << "Admin login successful! Welcome, " << currentAdmin << "." << endl;
+            currentUsername = acc.username;
+            currentEmail = acc.email;
+            cout << "Admin login successful! Welcome, " << currentUsername << " (" << currentEmail << ")." << endl;
             return true;
         }
     }
 
-    cout << "Invalid admin username or password!" << endl;
+    cout << "Invalid admin email or password!" << endl;
     return false;
 }
 
 void Admin::logout() {
     if (loggedIn) {
         loggedIn = false;
-        currentAdmin = "";
+        currentUsername = "";
+        currentEmail = "";
         cout << "Admin logged out." << endl;
     }
 }
@@ -90,83 +104,78 @@ bool Admin::isLoggedIn() {
     return loggedIn;
 }
 
-string Admin::getCurrentAdmin() {
-    return currentAdmin;
+string Admin::getCurrentUsername() {
+    return currentUsername;
+}
+
+string Admin::getCurrentEmail() {
+    return currentEmail;
 }
 
 bool Admin::addAdmin(bool autoLogin) {
-    string username, password;
-    cout << "New Admin Username: "; cin >> username;
-    cout << "New Admin Password: "; cin >> password;
+    string username, email, password;
+
+    cout << "Admin Username: ";
+    cin >> username;
+    cout << "Admin Email: ";
+    cin >> email;
+    cout << "Admin Password: ";
+    cin >> password;
 
     if (username.find(',') != string::npos || password.find(',') != string::npos) {
         cout << "Failed: commas (,) are not allowed." << endl;
         return false;
     }
 
+    if (!isValidAdminEmail(email)) {
+        cout << "Invalid email format! Example: admin@cinebook.com" << endl;
+        return false;
+    }
+
     for (const AdminAccount &acc : admins) {
-        if (acc.username == username) {
-            cout << "That admin username already exists!" << endl;
+        if (acc.email == email) {
+            cout << "That admin email is already registered!" << endl;
             return false;
         }
     }
 
-    admins.push_back({username, password});
+    admins.push_back({username, email, password});
     saveAdmins();
-    cout << "New admin \"" << username << "\" added and saved!" << endl;
+    cout << "Admin account saved to " << fileName << "!" << endl;
 
     if (autoLogin) {
         loggedIn = true;
-        currentAdmin = username;
+        currentUsername = username;
+        currentEmail = email;
     }
     return true;
 }
 
-void Admin::changePassword(){
-    if (!loggedIn) return;
-
-    string oldPass, newPass;
-    cout << "Current Password: "; cin >> oldPass;
-
-    for (AdminAccount &acc : admins) {
-        if (acc.username == currentAdmin) {
-            if (acc.password != oldPass) {
-                cout << "Incorrect current password!" << endl;
-                return;
-            }
-
-            cout << "New Password: "; cin >> newPass;
-            if (newPass.find(',') != string::npos) {
-                cout << "Failed: commas (,) are not allowed." << endl;
-                return;
-            }
-
-            acc.password = newPass;
-            saveAdmins();
-            cout << "Admin password updated!" << endl;
-            return;
-        }
-    }
-}
-
 void Admin::addMovie(MovieList &movies) {
-    string title;
+    string title, showTime;
     double price;
     int duration;
 
-    cin.ignore(100, '\n');
-    cout << "Movie title: ";
+    cin.ignore(1000, '\n');
+    cout << "Movie Title: ";
     getline(cin, title);
-
     if (title.empty()) {
         cout << "Title cannot be empty!" << endl;
         return;
     }
 
-    cout << "Ticket price ($): ";
+    cout << "Ticket Price ($): ";
     while (!(cin >> price) || price < 0) {
         clearBadInput();
         cout << "Please enter a valid price (0 or higher): ";
+    }
+
+    cin.ignore(1000, '\n');
+    cout << "Movie Hour / ShowTime (e.g. 7:00 PM): ";
+    getline(cin, showTime);
+    if (showTime.empty() || showTime.find(',') != string::npos) {
+        cout << "Invalid hour! Cannot be empty or contain commas." << endl;
+        return;
     }
 
     cout << "Duration (mins): ";
@@ -175,8 +184,8 @@ void Admin::addMovie(MovieList &movies) {
         cout << "Please enter a positive number of minutes: ";
     }
 
-    movies.addMovie(title, price, duration);
-    cout << "Movie added!" << endl;
+    movies.addMovie(title, price, duration, showTime);
+    cout << "Movie added and saved!" << endl;
 }
 
 void Admin::editMovie(MovieList &movies) {
@@ -201,30 +210,40 @@ void Admin::editMovie(MovieList &movies) {
         return;
     }
 
-    string newTitle;
+    string newTitle, newShowTime;
     double newPrice;
     int newDuration;
 
-    cin.ignore(100, '\n');
-    cout << "New title (current: " << selected->title << "): ";
+    cin.ignore(1000, '\n');
+    cout << "New Title (current: " << selected->title << "): ";
     getline(cin, newTitle);
     if (newTitle.empty()) {
         newTitle = selected->title;
     }
 
-    cout << "New price (current: $" << selected->price << "): ";
+    cout << "New Ticket Price (current: $" << selected->price << "): ";
     while (!(cin >> newPrice) || newPrice < 0) {
         clearBadInput();
         cout << "Please enter a valid price (0 or higher): ";
     }
 
-    cout << "New duration in mins (current: " << selected->duration << "): ";
+    cin.ignore(1000, '\n');
+    cout << "New Hour / ShowTime (current: " << selected->showTime << "): ";
+    getline(cin, newShowTime);
+    if (newShowTime.empty()) {
+        newShowTime = selected->showTime;
+    } else if (newShowTime.find(',') != string::npos) {
+        cout << "Invalid hour! Commas are not allowed." << endl;
+        return;
+    }
+
+    cout << "New Duration in mins (current: " << selected->duration << "): ";
     while (!(cin >> newDuration) || newDuration <= 0) {
         clearBadInput();
         cout << "Please enter a positive number of minutes: ";
     }
 
-    if (movies.editMovie(movieNum, newTitle, newPrice, newDuration)) {
+    if (movies.editMovie(movieNum, newTitle, newPrice, newDuration, newShowTime)) {
         cout << "Movie updated!" << endl;
     } else {
         cout << "Failed to update movie." << endl;
@@ -272,7 +291,7 @@ void Admin::showSeatSummary(Auditorium &room) {
     room.showSeats();
 
     int booked = room.countBookedSeats();
-    int total = 50; // 5 rows x 10 columns
+    int total = 50;
     int available = total - booked;
 
     cout << "\nBooked    : " << booked << " / " << total << endl;

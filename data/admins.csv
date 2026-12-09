@@ -1,3 +1,4 @@
-Username,Password
-admin,admin123
-vitou,123
+Username,Email,Password
+admin,admin@cinebook.com,admin123
+vitou,vitou@cinebook.com,123
+vitou,vitou@gmail.com,1122
