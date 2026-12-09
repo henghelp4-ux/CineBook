@@ -5,10 +5,11 @@
 #include <filesystem>
 using namespace std;
 
-MovieNode::MovieNode(string t, double p, int d) {
+MovieNode::MovieNode(string t, double p, int d, string s) {
     title = t;
     price = p;
     duration = d;
+    showTime = s;
     next = nullptr;
 }
 
@@ -30,8 +31,7 @@ MovieList::~MovieList() {
 void MovieList::loadMovies() {
     ifstream file(fileName);
     if (!file.is_open()) {
-        // Create an empty movies.csv with a header so it's ready to use
-        saveMovies();
+        saveMovies(); // create empty movies.csv with header row
         return;
     }
 
@@ -43,18 +43,22 @@ void MovieList::loadMovies() {
         if (line.empty()) continue;
         if (line.back() == '\r') line.pop_back();
 
-        // Split from the right so titles containing commas still parse cleanly
-        size_t lastComma = line.rfind(',');
-        if (lastComma == string::npos) continue;
+        // Format: Title,Price,Duration,ShowTime (split from right so commas in titles work)
+        size_t c3 = line.rfind(',');
+        if (c3 == string::npos || c3 == 0) continue;
 
-        size_t prevComma = line.rfind(',', lastComma - 1);
-        if (prevComma == string::npos) continue;
+        size_t c2 = line.rfind(',', c3 - 1);
+        if (c2 == string::npos || c2 == 0) continue;
 
-        string title = line.substr(0, prevComma);
-        string priceStr = line.substr(prevComma + 1, lastComma - prevComma - 1);
-        string durStr = line.substr(lastComma + 1);
+        size_t c1 = line.rfind(',', c2 - 1);
+        if (c1 == string::npos) continue;
 
-        if (title.empty()) continue;
+        string title = line.substr(0, c1);
+        string priceStr = line.substr(c1 + 1, c2 - c1 - 1);
+        string durStr = line.substr(c2 + 1, c3 - c2 - 1);
+        string showTime = line.substr(c3 + 1);
+
+        if (title.empty() || showTime.empty()) continue;
 
         double price = 0.0;
         int duration = 0;
@@ -65,7 +69,7 @@ void MovieList::loadMovies() {
             continue;
         }
 
-        MovieNode* loaded = new MovieNode(title, price, duration);
+        MovieNode* loaded = new MovieNode(title, price, duration, showTime);
         if (head == nullptr) {
             head = loaded;
             tail = loaded;
@@ -90,21 +94,22 @@ void MovieList::saveMovies() {
         return;
     }
 
-    outfile << "Title,Price,Duration\n";
+    outfile << "Title,Price,Duration,ShowTime\n";
 
     MovieNode* temp = head;
     while (temp != nullptr) {
         outfile << temp->title << ","
                 << fixed << setprecision(2) << temp->price << ","
-                << temp->duration << "\n";
+                << temp->duration << ","
+                << temp->showTime << "\n";
         temp = temp->next;
     }
 
     outfile.close();
 }
 
-void MovieList::addMovie(string title, double price, int duration) {
-    MovieNode* newMovie = new MovieNode(title, price, duration);
+void MovieList::addMovie(string title, double price, int duration, string showTime) {
+    MovieNode* newMovie = new MovieNode(title, price, duration, showTime);
 
     if (head == nullptr) {
         head = newMovie;
@@ -120,23 +125,21 @@ void MovieList::addMovie(string title, double price, int duration) {
 }
 
 void MovieList::showMovies() {
-    cout << endl;
-    cout << "_____ Movies _____" << endl;
+    cout << "\n_____ Movies _____" << endl;
 
     if (head == nullptr) {
-        cout << endl;
         cout << "No movies available." << endl;
-        cout << endl;
         return;
     }
 
-    cout << endl;
     MovieNode* temp = head;
     int count = 1;
 
     while (temp != nullptr) {
-        cout << count << ". " << temp->title << " ($" << fixed << setprecision(2) << temp->price << ") - "
-             << temp->duration << " mins" << endl;
+        cout << count << ". " << temp->title
+             << " | Price: $" << fixed << setprecision(2) << temp->price
+             << " | Hour: " << temp->showTime
+             << " | Duration: " << temp->duration << " mins" << endl;
         temp = temp->next;
         count++;
     }
@@ -155,7 +158,7 @@ MovieNode* MovieList::getMovie(int movieNum) {
     return nullptr;
 }
 
-bool MovieList::editMovie(int movieNum, string newTitle, double newPrice, int newDuration) {
+bool MovieList::editMovie(int movieNum, string newTitle, double newPrice, int newDuration, string newShowTime) {
     MovieNode* target = getMovie(movieNum);
     if (target == nullptr) {
         return false;
@@ -164,6 +167,7 @@ bool MovieList::editMovie(int movieNum, string newTitle, double newPrice, int ne
     target->title = newTitle;
     target->price = newPrice;
     target->duration = newDuration;
+    target->showTime = newShowTime;
     saveMovies();
     return true;
 }
@@ -173,7 +177,6 @@ bool MovieList::deleteMovie(int movieNum) {
         return false;
     }
 
-    // Special case: removing the first movie in the list
     if (movieNum == 1) {
         MovieNode* toDelete = head;
         head = head->next;

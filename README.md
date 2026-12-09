@@ -50,8 +50,8 @@ CINEBOOK-/
 User data and admin data are stored in separate CSV files inside `data/` and created automatically when the program starts:
 - `data/users.csv` — customer accounts and booking history.
 - `data/bookings.csv` — completed bookings (`BookID, Name, Email, Phone, Age, Movie, ShowTime, Seats, Payment, PaymentDate`), written during checkout and read by Admin reports.
-- `data/admins.csv` — admin usernames and passwords (auto-created with default `admin,admin123`).
-- `data/movies.csv` — movie catalog (`Title, Price, Duration`) managed by Admin and reloaded on every startup.
+- `data/admins.csv` — admin accounts (`Username, Email, Password`), auto-created with default `admin,admin@cinebook.com,admin123`.
+- `data/movies.csv` — movie catalog (`Title, Price, Duration, ShowTime`) managed by Admin and reloaded on every startup.
 
 ---
 
@@ -102,26 +102,21 @@ Then run:
 ## How to Use
 
 ### Default Admin Credentials
-- **Username:** `admin`
-- **Password:** `admin123`
+- **Email:** `admin@cinebook.com` — **Password:** `admin123`
+- **Email:** `vitou@cinebook.com` — **Password:** `123`
 
-*(Stored in `data/admins.csv`; auto-created on first run. You can add more admins or change passwords from the Admin Panel.)*
+*(Stored in `data/admins.csv`. You can register or add more admins from the Admin section.)*
 
 ### Quick Start Walkthrough
 1. **Add Movies (Admin):**
-   - Select `6. Admin Panel` from the main menu and log in with `admin` / `admin123`.
-   - Choose `2. Add a New Movie` to add titles, ticket prices, and durations (saved automatically to `data/movies.csv`).
-   - Choose `13. Logout & Back to Main Menu` when finished.
-2. **Book Seats (Customer):**
-   - Select `2. Show All Movies` to see available movies.
-   - Select `3. Book a Seat` and enter a row (`A`–`E`) and column (`1`–`10`).
-   - Use `4. Undo the Last Seat` if you want to cancel your most recently booked seat.
-3. **Checkout & Receipt:**
-   - Select `5. Checkout & Ticket`.
-   - Log in or register an account (must be **18+** with a valid email) if not already signed in.
-   - Pick a movie, choose a showtime, and confirm payment (`Y`) to print your ticket and save the booking to `bookings.csv`.
-4. **View Reports & Manage Seats (Admin):**
-   - Return to `6. Admin Panel` to edit/delete movies, view seat occupancy, reset all seats for a new showtime, view all registered users, list all bookings, search by Booking ID (e.g., `ID1001`), or view total sales revenue.
+   - Select `4. Admin Panel` from the main menu, choose `1. Admin Login`, and enter your admin email and password.
+   - Choose `2. Add a New Movie` to enter the movie title, ticket price, showtime hour (e.g., `7:00 PM`), and duration (saved automatically to `data/movies.csv`).
+   - Choose `10. Logout & Back to Main Menu` when finished.
+2. **Book a Movie & Pay (Customer):**
+   - Select `3. Book Movie & Payment`.
+   - Choose a movie (shows title, ticket price, hour, and duration), pick your seat(s), log in or register (18+), and confirm payment (`Y`) to print your ticket and save to `data/bookings.csv`.
+3. **View Reports & Manage Seats (Admin):**
+   - Return to `4. Admin Panel` to edit/delete movies, view seat occupancy or reset seats, view all registered users, view all bookings & sales revenue, or search by Booking ID (e.g., `ID1001`).
 
 ---
 
@@ -130,23 +125,18 @@ Then run:
 ### Main Menu
 1. User Account (Register, Login, View Profile & History, Logout)
 2. Show All Movies
-3. Book a Seat
-4. Undo the Last Seat
-5. Checkout & Ticket
-6. Admin Panel
-7. Exit
+3. Book Movie & Payment
+4. Admin Panel
+5. Exit
 
 ### Admin Panel
 1. Show All Movies
-2. Add a New Movie
+2. Add a New Movie (Title, Ticket Price, Hour, Duration)
 3. Edit a Movie
 4. Delete a Movie
-5. Seat Map & Summary
-6. Reset All Seats
-7. View All Users
-8. View All Bookings
-9. Search Booking by ID
-10. Sales Summary
-11. Add New Admin
-12. Change Admin Password
-13. Logout & Back to Main Menu
+5. View Seat Map & Reset Seats
+6. View All Users
+7. View All Bookings & Sales Summary
+8. Search Booking by ID
+9. Add New Admin
+10. Logout & Back to Main Menu

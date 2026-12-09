@@ -11,6 +11,7 @@ using namespace std;
 
 struct AdminAccount {
     string username;
+    string email;
     string password;
 };
 
@@ -18,7 +19,8 @@ class Admin {
 private:
     string fileName;
     vector<AdminAccount> admins;
-    string currentAdmin;
+    string currentUsername;
+    string currentEmail;
     bool loggedIn;
 
     void loadAdmins();
@@ -27,25 +29,24 @@ private:
 public:
     Admin(string file = "data/admins.csv");
 
-    bool login(string username, string password);
+    // Admin authentication (uses Email + Password from data/admins.csv)
+    bool login(string email, string password);
     void logout();
     bool isLoggedIn();
-    string getCurrentAdmin();
+    string getCurrentUsername();
+    string getCurrentEmail();
 
-    // Admin account management (saved to data/admins.csv)
+    // Admin account management
     bool addAdmin(bool autoLogin = false);
-    void changePassword();
 
-    // Movie management (saved to data/movies.csv via MovieList)
+    // Movie management (title, ticket price, hour, duration -> data/movies.csv)
     void addMovie(MovieList &movies);
     void editMovie(MovieList &movies);
     void deleteMovie(MovieList &movies);
 
-    // Auditorium management
+    // Auditorium & User overview
     void showSeatSummary(Auditorium &room);
     void resetAuditorium(Auditorium &room, SeatStack &undo);
-
-    // User overview
     void viewAllUsers(UserAccount &user);
 };
 

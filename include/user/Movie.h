@@ -1,5 +1,6 @@
 #ifndef MOVIE_H
 #define MOVIE_H
+
 #include <string>
 using namespace std;
 
@@ -7,10 +8,11 @@ class MovieNode {
 public:
     string title;
     double price;
-    int duration;
+    int duration;    // movie length in minutes
+    string showTime; // movie showtime hour (e.g., "7:00 PM")
     MovieNode* next;
 
-    MovieNode(string t, double p, int d);
+    MovieNode(string t, double p, int d, string s);
 };
 
 class MovieList {
@@ -23,13 +25,13 @@ public:
     MovieNode* head;
 
     MovieList(string file = "data/movies.csv");
-    ~MovieList(); //destructor:  It runs automatically when a MovieList object is destroyed.
+    ~MovieList();
 
-    void addMovie(string title, double price, int duration);
-    bool editMovie(int movieNum, string newTitle, double newPrice, int newDuration);
+    void addMovie(string title, double price, int duration, string showTime);
+    bool editMovie(int movieNum, string newTitle, double newPrice, int newDuration, string newShowTime);
     bool deleteMovie(int movieNum);
     void showMovies();
-    MovieNode* getMovie(int movieNum); //get info of movie.
+    MovieNode* getMovie(int movieNum);
     bool isEmpty();
 };
 
