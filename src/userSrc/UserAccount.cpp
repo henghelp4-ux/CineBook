@@ -255,6 +255,13 @@ void UserAccount::addHistory(string record) {
     }
 }
 
+void UserAccount::setHistory(string history) {
+    if (current != nullptr) {
+        current->bookingHistory = history;
+        saveUsers();
+    }
+}
+
 bool UserAccount::isLoggedIn(){
     return current != nullptr;
 }

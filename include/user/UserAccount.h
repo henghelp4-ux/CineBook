@@ -37,6 +37,7 @@ public:
     void logout();
     void showProfile();
     void addHistory(string record);
+    void setHistory(string history);
     bool isLoggedIn();
 };
 

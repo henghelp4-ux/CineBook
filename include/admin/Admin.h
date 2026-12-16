@@ -43,6 +43,7 @@ public:
 
     // Admin account management
     bool addAdmin(bool autoLogin = false);
+    bool addAdminAccount(string username, string email, string password, string &errorMsg);
 
     // Movie management (title, ticket price, hour, duration -> data/movies.csv)
     void addMovie(MovieList &movies);

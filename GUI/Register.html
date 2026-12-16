@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CINEBOOK - Create Account</title>
+    <link rel="stylesheet" href="User.css">
+</head>
+<body>
+
+    <!-- Top Bar -->
+    <nav class="CONTAINER">
+        <h1>CINEBOOK</h1>
+        <ul class="list">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="About.html">About</a></li>
+            <li><a href="User.html" class="Red_Text">User</a></li>
+            <li><a href="Contact.html">Contact</a></li>
+        </ul>
+    </nav>
+
+    <!-- Cinema Header Banner -->
+    <div class="Hero_Banner">
+        <h2>JOIN CINEBOOK</h2>
+        <p>Create your free account in seconds</p>
+    </div>
+
+    <!-- Create Account Card -->
+    <div class="Box">
+        <div class="Badge">NEW MEMBER</div>
+        <h3>Create Account</h3>
+        <p class="Small_Text">Fill in your information below</p>
+
+        Full Name:<br>
+        <input id="registerName" type="text" placeholder="Enter your full name"><br><br>
+
+        Username:<br>
+        <input id="registerUsername" type="text" placeholder="Choose a username"><br><br>
+
+        Age (18+):<br>
+        <input id="registerAge" type="number" min="18" placeholder="Enter your age"><br><br>
+
+        Phone Number:<br>
+        <input id="registerPhone" type="tel" placeholder="Enter your phone number"><br><br>
+
+        Email:<br>
+        <input id="registerEmail" type="email" placeholder="Enter your email"><br><br>
+
+        Password:<br>
+        <input id="registerPassword" type="password" placeholder="Create password"><br><br>
+
+        <a href="Profile.html" class="Btn" onclick="registerUser(event)">Sign Up Now</a>
+        <a href="User.html" class="Back_Link">Back to Login</a>
+    </div>
+
+<script src="cinebook_bridge.js"></script>
+<script>
+async function registerUser(event) {
+    event.preventDefault();
+
+    const name = document.getElementById("registerName").value.trim();
+    const username = document.getElementById("registerUsername").value.trim();
+    const age = document.getElementById("registerAge").value.trim();
+    const phone = document.getElementById("registerPhone").value.trim();
+    const email = document.getElementById("registerEmail").value.trim();
+    const password = document.getElementById("registerPassword").value;
+
+    if (!name || !username || !age || !phone || !email || !password) {
+        alert("Please fill in all information.");
+        return;
+    }
+
+    const res = await window.CineBookAPI.registerUser(name, age, phone, email, username, password);
+    if (!res || !res.ok) {
+        alert(res && res.message ? res.message : "Registration failed.");
+        return;
+    }
+
+    alert(res.message || "Account created successfully!");
+    window.location.href = "Profile.html";
+}
+</script>
+
+</body>
+</html>

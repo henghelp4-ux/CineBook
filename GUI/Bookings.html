@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CINEBOOK - Booking</title>
+    <link rel="stylesheet" href="Movie/Movie.css">
+</head>
+<body>
+    <nav class="CONTAINER">
+        <h1>CINEBOOK</h1>
+        <ul class="list">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="About.html">About</a></li>
+            <li><a href="User.html">User</a></li>
+            <li><a href="Contact.html">Contact</a></li>
+        </ul>
+    </nav>
+
+    <section class="Details_Box">
+        <div class="Details_Poster" style="display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#1b1b1b,#450a0a);border-radius:12px;min-width:220px;min-height:310px;padding:20px;text-align:center;">
+            <div>
+                <div style="color:#e50914;font-weight:bold;letter-spacing:2px;font-size:13px;">CINEBOOK FEATURE</div>
+                <h2 id="posterTitle" style="color:#fff;margin-top:12px;">Movie</h2>
+            </div>
+        </div>
+
+        <div class="Details_Info">
+            <h2 id="movieTitle">Loading Movie...</h2>
+            <p class="Kind" id="movieMeta">Loaded from data/movies.csv</p>
+            <p class="story">
+                Select your preferred showtime and seats below. All bookings are saved directly to data/bookings.csv and linked to your account in data/users.csv.
+            </p>
+            <a href="index.html" class="Trailer">Back to Movies</a>
+        </div>
+    </section>
+
+    <section class="Booking_part">
+        <h3>Show Time</h3>
+        <div class="Show_Time" id="showTimeContainer">
+            <button class="Time">10:00 AM</button>
+            <button class="Time">1:00 PM</button>
+            <button class="Time">4:00 PM</button>
+            <button class="Time">7:00 PM</button>
+            <button class="Time">9:00 PM</button>
+        </div>
+
+        <h3>Select Seat</h3>
+        <div class="Legend">
+            <div class="Legend_Item"><div class="available"></div> Available</div>
+            <div class="Legend_Item"><div class="selected"></div> Selected</div>
+            <div class="Legend_Item"><div class="booked"></div> Booked</div>
+        </div>
+
+        <div class="Screen">SCREEN</div>
+        <div class="Seat_Area" id="seatArea"></div>
+    </section>
+
+    <div class="Booking_Info">
+        <h3 id="seatCount">Selected Seats: 0</h3>
+        <h3 id="totalPrice">Total: $0.00</h3>
+        <button class="Book_Btn">Book Now</button>
+    </div>
+
+    <script src="cinebook_bridge.js"></script>
+    <script>
+    document.addEventListener("DOMContentLoaded", async () => {
+        // Generate 5x10 Auditorium seats (A1-E10)
+        const seatArea = document.getElementById("seatArea");
+        const rows = ["A", "B", "C", "D", "E"];
+        rows.forEach(r => {
+            const rowDiv = document.createElement("div");
+            rowDiv.className = "Row";
+            for (let c = 1; c <= 10; c++) {
+                if (c === 6) {
+                    const sp = document.createElement("div");
+                    sp.className = "Space";
+                    rowDiv.appendChild(sp);
+                }
+                const btn = document.createElement("button");
+                btn.className = "seat";
+                btn.textContent = r + c;
+                rowDiv.appendChild(btn);
+            }
+            seatArea.appendChild(rowDiv);
+        });
+
+        const params = new URLSearchParams(window.location.search);
+        const movieParam = params.get("movie") || "Spider-Man: Brand New Day";
+
+        document.getElementById("movieTitle").textContent = movieParam;
+        document.getElementById("posterTitle").textContent = movieParam;
+        document.title = "CINEBOOK - " + movieParam;
+
+        if (window.CineBookAPI && window.CineBookAPI.hasCppBridge()) {
+            const res = await window.CineBookAPI.getMovieByTitle(movieParam);
+            if (res && res.ok && res.movie) {
+                const m = res.movie;
+                document.getElementById("movieMeta").textContent =
+                    `Price: $${Number(m.price).toFixed(2)} • Duration: ${m.duration} mins • Main Showtime: ${m.showTime}`;
+                if (m.poster) {
+                    const posterBox = document.querySelector(".Details_Poster");
+                    posterBox.style.cssText = "";
+                    posterBox.innerHTML = `<img src="${m.poster}" alt="${m.title}">`;
+                }
+            }
+        }
+
+        await window.initMovieBookingPage({ movieName: movieParam });
+    });
+    </script>
+</body>
+</html>

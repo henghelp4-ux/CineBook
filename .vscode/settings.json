@@ -1,0 +1,10 @@
+{
+    "cmake.configureOnOpen": false,
+    "cmake.configureOnEdit": false,
+    "cmake.configureSettings": {
+        "WEBVIEW_BUILD": "OFF",
+        "WEBVIEW_BUILD_DOCS": "OFF",
+        "WEBVIEW_BUILD_AMALGAMATION": "OFF",
+        "WEBVIEW_ENABLE_CHECKS": "OFF"
+    }
+}

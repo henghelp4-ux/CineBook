@@ -151,6 +151,30 @@ bool Admin::addAdmin(bool autoLogin) {
     return true;
 }
 
+bool Admin::addAdminAccount(string username, string email, string password, string &errorMsg) {
+    if (username.empty() || email.empty() || password.empty()) {
+        errorMsg = "All fields are required.";
+        return false;
+    }
+    if (username.find(',') != string::npos || password.find(',') != string::npos) {
+        errorMsg = "Commas (,) are not allowed.";
+        return false;
+    }
+    if (!isValidAdminEmail(email)) {
+        errorMsg = "Invalid email format (e.g. admin@cinebook.com).";
+        return false;
+    }
+    for (const AdminAccount &acc : admins) {
+        if (acc.email == email) {
+            errorMsg = "That admin email is already registered.";
+            return false;
+        }
+    }
+    admins.push_back({username, email, password});
+    saveAdmins();
+    return true;
+}
+
 void Admin::addMovie(MovieList &movies) {
     string title, showTime;
     double price;

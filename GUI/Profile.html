@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CINEBOOK - Profile</title>
+    <link rel="stylesheet" href="User.css">
+</head>
+<body>
+
+    <!-- Top Bar -->
+    <nav class="CONTAINER">
+        <h1>CINEBOOK</h1>
+        <ul class="list">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="About.html">About</a></li>
+            <li><a href="Profile.html" class="Red_Text">User</a></li>
+            <li><a href="Contact.html">Contact</a></li>
+        </ul>
+    </nav>
+
+    <!-- Cinema Header Banner -->
+    <div class="Hero_Banner">
+        <h2>MY CINEBOOK ACCOUNT</h2>
+        <p>Manage your membership and reserved cinema tickets</p>
+    </div>
+
+    <!-- VIP Member Card -->
+    <div class="Box">
+        <div class="VIP_Tag">★ VIP MEMBER</div>
+        <h3 id="profileName">Hong Bunheng</h3>
+        <p class="Small_Text">Active Account</p>
+
+        <div class="Info_Row">
+            <p><strong>Username:</strong> <span id="profileUsername">-</span></p>
+            <p><strong>Age:</strong> <span id="profileAge">-</span></p>
+            <p><strong>Phone:</strong> <span id="profilePhone">-</span></p>
+            <p><strong>Email:</strong> <span id="profileEmail">-</span></p>
+        </div><br>
+
+        <a href="User.html" class="Btn" onclick="logout(event)">Logout</a>
+    </div>
+
+    <!-- Booking History Card -->
+    <div class="Box Wide_Box">
+        <div class="Badge">TICKETS</div>
+        <h3>My Booking History</h3>
+        <p class="Small_Text">Loaded directly from data/bookings.csv</p>
+ <button class="Clear_Btn" onclick="clearBookings()">
+    Clear All Bookings
+</button>
+       <table border="1">
+
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Movie</th>
+            <th>Time</th>
+            <th>Seats</th>
+            <th>Price</th>
+            <th>Date</th>
+            <th>Action</th>
+        </tr>
+    </thead>
+
+    <tbody id="bookingRow">
+        <tr>
+            <td colspan="7">Loading bookings...</td>
+        </tr>
+    </tbody>
+
+</table><br>
+
+        <a href="index.html" class="Btn">Browse Movies</a>
+    </div>
+
+<script src="cinebook_bridge.js"></script>
+<script>
+async function loadProfileAndBookings() {
+    const session = await window.CineBookAPI.getCurrentUser();
+    if (!session || !session.loggedIn || !session.user) {
+        window.location.href = "User.html";
+        return;
+    }
+
+    const u = session.user;
+    document.getElementById("profileName").textContent = u.fullName;
+    document.getElementById("profileUsername").textContent = u.username;
+    document.getElementById("profileAge").textContent = u.age;
+    document.getElementById("profilePhone").textContent = u.phone;
+    document.getElementById("profileEmail").textContent = u.email;
+
+    const res = await window.CineBookAPI.getUserBookings();
+    const bookingRow = document.getElementById("bookingRow");
+
+    if (res && res.ok && Array.isArray(res.bookings) && res.bookings.length > 0) {
+        bookingRow.innerHTML = "";
+        res.bookings.forEach(b => {
+            const tr = document.createElement("tr");
+            tr.innerHTML = `
+                <td>${b.bookID}</td>
+                <td>${b.movie}</td>
+                <td>${b.showTime}</td>
+                <td>${b.seats.replace(/;/g, ", ")}</td>
+                <td>$${Number(b.payment).toFixed(2)}</td>
+                <td>${b.paymentDate}</td>
+                <td><button class="Clear_Btn" style="margin:0;padding:4px 10px;font-size:12px;" onclick="cancelOne('${b.bookID}')">Cancel</button></td>
+            `;
+            bookingRow.appendChild(tr);
+        });
+    } else {
+        bookingRow.innerHTML = '<tr><td colspan="7">No bookings yet.</td></tr>';
+    }
+}
+
+async function logout(event) {
+    if (event) event.preventDefault();
+    await window.CineBookAPI.logoutUser();
+    window.location.href = "User.html";
+}
+
+async function cancelOne(bookID) {
+    if (!confirm("Cancel booking " + bookID + "?")) return;
+    const res = await window.CineBookAPI.cancelBooking(bookID);
+    if (!res || !res.ok) {
+        alert(res && res.message ? res.message : "Could not cancel booking.");
+        return;
+    }
+    await loadProfileAndBookings();
+}
+
+async function clearBookings() {
+    if (!confirm("Are you sure you want to clear all your bookings from CSV?")) return;
+    const res = await window.CineBookAPI.clearUserBookings();
+    alert(res && res.message ? res.message : "Bookings cleared.");
+    await loadProfileAndBookings();
+}
+
+document.addEventListener("DOMContentLoaded", loadProfileAndBookings);
+</script>
+</body>
+</html>
