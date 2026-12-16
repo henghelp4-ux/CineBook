@@ -231,6 +231,7 @@ body {
 .Booking_Info{
     text-align:center;
     margin-top:40px;
+    padding-bottom:50px;
     color:white;
 }
 
@@ -253,9 +254,4 @@ body {
 .Book_Btn:hover{
     background:darkred;
     transform:scale(1.05);
-}
-.booked{
-    background:#666;
-    color:white;
-    cursor:not-allowed;
 }

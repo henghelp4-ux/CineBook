@@ -1,0 +1,25 @@
+{
+    "configurations": [
+        {
+            "name": "Win32-GCC",
+            "includePath": [
+                "${workspaceFolder}/include",
+                "${workspaceFolder}/include/user",
+                "${workspaceFolder}/include/admin",
+                "${workspaceFolder}/include/webview2",
+                "${workspaceFolder}/webview-master/core/include",
+                "${workspaceFolder}/webview-master/compatibility/mingw/include"
+            ],
+            "defines": [
+                "_WIN32",
+                "UNICODE",
+                "_UNICODE"
+            ],
+            "compilerPath": "C:/w64devkit/bin/g++.exe",
+            "cStandard": "c17",
+            "cppStandard": "c++17",
+            "intelliSenseMode": "windows-gcc-x64"
+        }
+    ],
+    "version": 4
+}

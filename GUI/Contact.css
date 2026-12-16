@@ -1,3 +1,9 @@
+.Contact_Content{
+    max-width: 750px;
+    margin: 40px auto;
+    padding: 0 20px;
+}
+
 .Contact_Box{
     background: #111;
     padding: 40px;
@@ -61,4 +67,15 @@
     font-size:70px;
     margin-bottom:15px;
     color:white;
+}
+
+.Contact_Info{
+    margin-top: 28px;
+    padding-top: 20px;
+    border-top: 1px solid #2a2a2a;
+}
+
+.Contact_Info p{
+    color: #ddd;
+    line-height: 1.8;
 }
